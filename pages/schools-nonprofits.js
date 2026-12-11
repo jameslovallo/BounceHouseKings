@@ -23,8 +23,8 @@ export const body = md`
 	</div>
 	<img
 		class="school-hero__book"
-		src="/src/images/schools/coloring-book-cover.png"
-		alt="Bounce House Kings coloring book cover"
+		src="/src/images/schools/bear-with-book.png"
+		alt="Bounce House Kings bear with a coloring book"
 	/>
 </section>
 
