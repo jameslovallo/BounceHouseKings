@@ -1,29 +1,71 @@
 import { html, scss } from 'cuirk'
 import { button, grid } from './index.js'
 
+const formSubmitEndpoint = 'https://formsubmit.co/bouncehousekingsdetroit@gmail.com'
+
 export const schoolQuoteForm = () => html`
-	<form class="school-quote-form">
-		<label class="school-quote-form__trap">
-			Don’t fill this out if you’re human: <input name="occupation" />
-		</label>
+	<form
+		class="school-quote-form"
+		action="${formSubmitEndpoint}"
+		method="POST"
+		accept-charset="UTF-8"
+	>
+		<input type="hidden" name="_subject" value="New school &amp; nonprofit quote request" />
+		<input type="hidden" name="_template" value="table" />
+		<input type="hidden" name="_captcha" value="true" />
+		<input type="hidden" name="_next" value="https://bounce-house-kings.com/thank-you" />
+		<input
+			type="hidden"
+			name="_blacklist"
+			value="http://,https://,www.,bitcoin,casino,crypto,forex,loan,porn,seo services,viagra"
+		/>
+		<input
+			type="text"
+			name="_honey"
+			class="school-quote-form__honey"
+			tabindex="-1"
+			autocomplete="off"
+			aria-hidden="true"
+		/>
 		${grid({
 			children: [
 				html`
 					<label>
 						<span>Organization name<sup></sup></span>
-						<input type="text" name="Name" autocomplete="organization" required />
+						<input
+							type="text"
+							name="Organization"
+							autocomplete="organization"
+							maxlength="120"
+							required
+						/>
 					</label>
 				`,
 				html`
 					<label>
 						<span>Contact email<sup></sup></span>
-						<input type="email" name="Email Address" autocomplete="email" required />
+						<input
+							type="email"
+							name="email"
+							autocomplete="email"
+							maxlength="254"
+							required
+						/>
 					</label>
 				`,
 				html`
 					<label>
 						<span>Number of books<sup></sup></span>
-						<input type="number" name="Number of books" min="1" list="school-book-quantities" required />
+						<input
+							type="number"
+							name="Number of books"
+							min="1"
+							max="100000"
+							step="1"
+							inputmode="numeric"
+							list="school-book-quantities"
+							required
+						/>
 						<datalist id="school-book-quantities">
 							<option value="25"></option>
 							<option value="50"></option>
@@ -48,7 +90,6 @@ export const schoolQuoteForm = () => html`
 				<option>Still deciding</option>
 			</select>
 		</label>
-		<p class="school-quote-form__status" role="alert" hidden></p>
 		${button({
 			children: html`<span class="school-quote-form__button-label">Send Quote Request</span>`,
 			type: 'submit',
@@ -57,64 +98,18 @@ export const schoolQuoteForm = () => html`
 	</form>
 `
 
-schoolQuoteForm.init = () => {
-	const form = document.querySelector('.school-quote-form')
-	if (form) {
-		const status = form.querySelector('.school-quote-form__status')
-		const submitButton = form.querySelector('button[type="submit"]')
-		const submitLabel = submitButton.querySelector('.school-quote-form__button-label')
-
-		import('/src/api.js').then(({ write }) => {
-			form.addEventListener('submit', async (event) => {
-				event.preventDefault()
-				status.hidden = true
-				submitButton.disabled = true
-				submitLabel.textContent = 'Sending...'
-
-				const submittedFields = Object.fromEntries(new FormData(form))
-				if (submittedFields.occupation) {
-					submitButton.disabled = false
-					submitLabel.textContent = 'Send Quote Request'
-					return
-				}
-
-				const message = [
-					'Group coloring book quote request',
-					`Number of books: ${submittedFields['Number of books']}`,
-					`Date needed: ${submittedFields['Date needed']}`,
-					`Interested in a bounce house rental: ${submittedFields['Interested in a bounce house rental']}`,
-				].join('\n')
-
-				try {
-					await write('Contact', {
-						Name: submittedFields.Name,
-						'Email Address': submittedFields['Email Address'],
-						Message: message,
-					})
-				} catch (error) {
-					submitButton.disabled = false
-					submitLabel.textContent = 'Send Quote Request'
-					status.textContent = 'We couldn’t send your request. Please try again.'
-					status.hidden = false
-					console.error(error)
-				}
-			})
-		})
-	}
-}
-
 schoolQuoteForm.style = scss`
 	.school-quote-form {
 		display: grid;
 		gap: 1rem;
 
+		.school-quote-form__honey {
+			display: none;
+		}
+
 		label {
 			display: grid;
 			gap: 0.5rem;
-
-			&.school-quote-form__trap {
-				display: none;
-			}
 
 			sup {
 				color: #b42318;
@@ -150,11 +145,6 @@ schoolQuoteForm.style = scss`
 				cursor: wait;
 				opacity: 0.7;
 			}
-		}
-
-		.school-quote-form__status {
-			color: #8f1d14;
-			margin: 0;
 		}
 	}
 `
